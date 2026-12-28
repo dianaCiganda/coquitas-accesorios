@@ -2,6 +2,7 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { DM_Sans, Fraunces } from 'next/font/google'
 import { ThemeProvider } from 'next-themes'
+import { ScrollReset } from '@/components/store/ScrollReset'
 import './globals.css'
 
 const fraunces = Fraunces({
@@ -83,6 +84,7 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
+          <ScrollReset />
           {children}
         </ThemeProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}

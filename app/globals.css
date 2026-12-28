@@ -69,9 +69,9 @@
   --animate-pop: pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   --animate-float: float-slow 5s ease-in-out infinite;
   --animate-pulse-soft: pulse-soft 2.5s ease-in-out infinite;
-  --animate-title-reveal: title-reveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-title-reveal: title-reveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-card-enter: card-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-shimmer-gradient: shimmer-gradient 6s ease infinite;
+  --animate-shimmer-gradient: shimmer-gradient 5s ease infinite;
 }
 
 @keyframes fade-up {
@@ -88,8 +88,9 @@
 @keyframes title-reveal {
   0% {
     opacity: 0;
-    transform: translateY(22px) scale(0.98);
-    filter: blur(6px);
+    transform: translateY(26px) scale(0.97);
+    filter: blur(8px);
+    letter-spacing: -0.01em;
   }
   100% {
     opacity: 1;
@@ -298,6 +299,44 @@
     background-image:
       radial-gradient(circle at 10% 8%, rgba(217, 78, 128, 0.14), transparent 45%),
       radial-gradient(circle at 90% 18%, rgba(166, 133, 222, 0.12), transparent 45%);
+  }
+
+  /* Animación automática en el título principal H1 */
+  main h1,
+  section h1 {
+    animation: var(--animate-title-reveal);
+  }
+
+  main h1 em,
+  main h1 span[class*="text-terracotta"],
+  section h1 em,
+  section h1 span[class*="text-terracotta"] {
+    display: inline-block;
+    background: linear-gradient(120deg, #d9487d 15%, #9b7cd1 55%, #d9487d 90%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: var(--animate-shimmer-gradient);
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .dark main h1 em,
+  .dark main h1 span[class*="text-terracotta"],
+  .dark section h1 em,
+  .dark section h1 span[class*="text-terracotta"] {
+    background: linear-gradient(120deg, #f082ab 15%, #cbb4f2 55%, #ff9ec2 90%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  main h1:hover em,
+  main h1:hover span[class*="text-terracotta"],
+  section h1:hover em,
+  section h1:hover span[class*="text-terracotta"] {
+    transform: scale(1.04) rotate(-1deg);
   }
 
   ::selection {
