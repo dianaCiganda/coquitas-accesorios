@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Flower2, Menu, ShoppingBag, X } from 'lucide-react'
+import Image from 'next/image'
+import { Menu, Moon, ShoppingBag, Sun, X } from 'lucide-react'
+import { useTheme } from 'next-themes'
 import { useCart } from './CartProvider'
 
 const NAV_LINKS = [
@@ -12,7 +14,13 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const { itemCount, openCart } = useCart()
+  const { resolvedTheme, setTheme } = useTheme()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   useEffect(() => {
     if (!isMenuOpen) return
@@ -23,19 +31,25 @@ export function Navbar() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isMenuOpen])
 
+  const isDark = mounted && resolvedTheme === 'dark'
+
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-[72px] w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <a
           href="#inicio"
           aria-label="Coquitas Accesorios, ir al inicio"
-          className="group flex shrink-0 items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="group flex shrink-0 items-center gap-3 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
-          <span
-            className="flex size-10 items-center justify-center rounded-full bg-blush text-ink transition-transform duration-300 group-hover:-rotate-12"
-            aria-hidden="true"
-          >
-            <Flower2 className="size-5" />
+          <span className="relative flex size-11 shrink-0 overflow-hidden rounded-[12px] border border-border bg-card shadow-xs transition-transform duration-300 group-hover:scale-105">
+            <Image
+              src="/images/coquitas-logo.jpg"
+              alt="Logo de Coquitas Accesorios"
+              fill
+              sizes="44px"
+              priority
+              className="object-cover"
+            />
           </span>
           <span className="flex flex-col leading-none">
             <span className="font-serif text-2xl font-semibold tracking-tight text-ink">
@@ -64,6 +78,19 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setTheme(isDark ? 'light' : 'dark')}
+            aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            className="inline-flex size-11 items-center justify-center rounded-full border border-border bg-card text-ink transition-all duration-200 hover:border-terracotta hover:text-terracotta-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95"
+          >
+            {isDark ? (
+              <Sun className="size-[18px]" aria-hidden="true" />
+            ) : (
+              <Moon className="size-[18px]" aria-hidden="true" />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={openCart}
