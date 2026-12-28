@@ -53,8 +53,8 @@ export function ProductCard({ product }: { product: Product }) {
           {product.description}
         </p>
 
-        <div className="mt-auto flex items-center justify-between gap-3 pt-5">
-          <div className="flex flex-wrap items-baseline gap-2">
+        <div className="mt-auto flex items-center justify-between gap-2 pt-5">
+          <div className="flex flex-nowrap items-baseline gap-1.5 whitespace-nowrap">
             <p className="text-lg font-semibold tracking-tight text-ink">
               {formatPrice(product.price)}
             </p>
@@ -68,19 +68,19 @@ export function ProductCard({ product }: { product: Product }) {
           <div
             role="group"
             aria-label={`Cantidad de ${product.name}`}
-            className="flex items-center gap-1 rounded-full border border-border bg-background p-1"
+            className="flex shrink-0 items-center gap-1 rounded-full border border-border bg-background p-1"
           >
             <button
               type="button"
               onClick={() => setQuantity((current) => Math.max(1, current - 1))}
               disabled={quantity <= 1}
               aria-label={`Quitar una unidad de ${product.name}`}
-              className="flex size-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex size-8 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Minus className="size-4" aria-hidden="true" />
+              <Minus className="size-3.5" aria-hidden="true" />
             </button>
             <span
-              className="w-6 text-center text-sm font-semibold tabular-nums text-ink"
+              className="w-5 text-center text-sm font-semibold tabular-nums text-ink"
               aria-live="polite"
             >
               {quantity}
@@ -92,9 +92,9 @@ export function ProductCard({ product }: { product: Product }) {
               }
               disabled={quantity >= MAX_QUANTITY_PER_ITEM}
               aria-label={`Agregar una unidad de ${product.name}`}
-              className="flex size-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex size-8 items-center justify-center rounded-full text-ink transition-colors hover:bg-sand disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Plus className="size-4" aria-hidden="true" />
+              <Plus className="size-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
