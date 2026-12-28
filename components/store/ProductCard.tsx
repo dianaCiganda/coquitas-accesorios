@@ -54,9 +54,16 @@ export function ProductCard({ product }: { product: Product }) {
         </p>
 
         <div className="mt-auto flex items-center justify-between gap-3 pt-5">
-          <p className="text-lg font-semibold tracking-tight text-ink">
-            {formatPrice(product.price)}
-          </p>
+          <div className="flex flex-wrap items-baseline gap-2">
+            <p className="text-lg font-semibold tracking-tight text-ink">
+              {formatPrice(product.price)}
+            </p>
+            {typeof product.oldPrice === 'number' && product.oldPrice > product.price && (
+              <span className="text-xs text-muted-foreground line-through">
+                {formatPrice(product.oldPrice)}
+              </span>
+            )}
+          </div>
 
           <div
             role="group"

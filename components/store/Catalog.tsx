@@ -1,9 +1,9 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Search, X } from 'lucide-react'
-import { CATEGORIES, PRODUCTS } from '@/lib/products'
-import type { CategoryId } from '@/lib/types'
+import { CATEGORIES } from '@/lib/products'
+import type { CategoryId, Product, ProductCategory } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { ProductCard } from './ProductCard'
 import { outlineButton } from './button-styles'
@@ -16,19 +16,84 @@ function normalize(text: string): string {
     .trim()
 }
 
+function mapCategoryToProductCategory(rawCategory: string): ProductCategory {
+  const norm = normalize(rawCategory)
+
+  if (norm.includes('scrunchie') || norm.includes('cola')) return 'colas'
+  if (norm.includes('almohadilla')) return 'almohadillas'
+  if (norm.includes('bolsa')) return 'bolsas'
+  return 'otros'
+}
+
+interface ApiProduct {
+  id: string
+  title: string
+  category: string
+  price: number
+  oldPrice?: number
+  description: string
+  details?: string
+  variants?: string[]
+  badge?: string
+  inStock: boolean
+  mainImage: string
+  extraImages?: string[]
+}
+
 export function Catalog() {
   const [activeCategory, setActiveCategory] = useState<CategoryId>('todos')
   const [query, setQuery] = useState('')
+  const [products, setProducts] = useState<Product[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    let isMounted = true
+
+    async function loadProducts() {
+      try {
+        const res = await fetch('/api/products', { cache: 'no-store' })
+        if (!res.ok) return
+        const data: ApiProduct[] = await res.json()
+
+        if (!isMounted || !Array.isArray(data)) return
+
+        const mappedProducts: Product[] = data
+          .filter((item) => item.inStock !== false)
+          .map((item) => ({
+            id: `db-${item.id}`,
+            name: item.title,
+            category: mapCategoryToProductCategory(item.category),
+            description: item.description,
+            price: Number(item.price),
+            ...(item.oldPrice ? { oldPrice: Number(item.oldPrice) } : {}),
+            image: item.mainImage || '/images/hero.png',
+            imageAlt: item.title,
+            ...(item.badge ? { highlight: item.badge } : {}),
+          }))
+
+        setProducts(mappedProducts)
+      } catch (error) {
+        console.error('Error cargando productos desde MySQL:', error)
+      } finally {
+        if (isMounted) setIsLoading(false)
+      }
+    }
+
+    loadProducts()
+    return () => {
+      isMounted = false
+    }
+  }, [])
 
   const filteredProducts = useMemo(() => {
     const normalizedQuery = normalize(query)
-    return PRODUCTS.filter((product) => {
+    return products.filter((product) => {
       const matchesCategory = activeCategory === 'todos' || product.category === activeCategory
       const matchesQuery =
         normalizedQuery.length === 0 || normalize(product.name).includes(normalizedQuery)
       return matchesCategory && matchesQuery
     })
-  }, [activeCategory, query])
+  }, [products, activeCategory, query])
 
   const resetFilters = () => {
     setActiveCategory('todos')
@@ -114,12 +179,23 @@ export function Catalog() {
         </div>
 
         <p className="mt-6 text-sm text-muted-foreground" aria-live="polite">
-          {filteredProducts.length === 0
-            ? 'Sin resultados'
-            : `${filteredProducts.length} ${filteredProducts.length === 1 ? 'producto' : 'productos'}`}
+          {isLoading
+            ? 'Cargando catálogo…'
+            : filteredProducts.length === 0
+              ? 'Sin resultados'
+              : `${filteredProducts.length} ${filteredProducts.length === 1 ? 'producto' : 'productos'}`}
         </p>
 
-        {filteredProducts.length > 0 ? (
+        {isLoading ? (
+          <ul className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {[1, 2, 3, 4].map((skeleton) => (
+              <li
+                key={skeleton}
+                className="h-80 animate-pulse rounded-3xl border border-border bg-card/60"
+              />
+            ))}
+          </ul>
+        ) : filteredProducts.length > 0 ? (
           <ul className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {filteredProducts.map((product) => (
               <li key={product.id} className="flex">
@@ -136,19 +212,22 @@ export function Catalog() {
               <Search className="size-5" />
             </span>
             <h3 className="mt-4 font-serif text-2xl font-semibold text-ink">
-              No encontramos esa pieza
+              {products.length === 0 ? 'Todavía no hay piezas publicadas' : 'No encontramos esa pieza'}
             </h3>
             <p className="mt-2 max-w-sm text-pretty text-sm leading-relaxed text-muted-foreground">
-              Probá con otro nombre o mirá todas las categorías. También podés escribirnos y la
-              cosemos para vos.
+              {products.length === 0
+                ? 'Pronto vas a ver acá las nuevas creaciones cosidas a mano.'
+                : 'Probá con otro nombre o mirá todas las categorías. También podés escribirnos y la cosemos para vos.'}
             </p>
-            <button
-              type="button"
-              onClick={resetFilters}
-              className={`${outlineButton} mt-6 h-11 px-5 text-sm`}
-            >
-              Ver todo el catálogo
-            </button>
+            {products.length > 0 && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className={`${outlineButton} mt-6 h-11 px-5 text-sm`}
+              >
+                Ver todo el catálogo
+              </button>
+            )}
           </div>
         )}
       </div>

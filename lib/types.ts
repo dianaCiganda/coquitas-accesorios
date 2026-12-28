@@ -16,6 +16,7 @@ export interface Product {
   description: string
   /** Price in Argentine pesos */
   price: number
+  oldPrice?: number
   image: string
   imageAlt: string
   highlight?: string

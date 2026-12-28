@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { Menu, Moon, ShoppingBag, Sun, X } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { useCart } from './CartProvider'
@@ -75,6 +76,16 @@ export function Navbar() {
               />
             </a>
           ))}
+          <Link
+            href="/admin"
+            className="group relative rounded-full px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Administrar
+            <span
+              className="absolute inset-x-4 -bottom-0.5 h-px origin-left scale-x-0 bg-terracotta transition-transform duration-300 group-hover:scale-x-100"
+              aria-hidden="true"
+            />
+          </Link>
         </nav>
 
         <div className="flex items-center gap-2">
@@ -143,6 +154,13 @@ export function Navbar() {
                 {link.label}
               </a>
             ))}
+            <Link
+              href="/admin"
+              onClick={() => setIsMenuOpen(false)}
+              className="rounded-2xl px-3 py-3 text-base font-medium text-ink transition-colors hover:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Administrar
+            </Link>
           </nav>
         </div>
       )}
