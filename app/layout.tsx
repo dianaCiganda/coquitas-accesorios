@@ -2,7 +2,6 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { DM_Sans, Fraunces } from 'next/font/google'
 import { ThemeProvider } from 'next-themes'
-import { ScrollReset } from '@/components/store/ScrollReset'
 import './globals.css'
 
 const fraunces = Fraunces({
@@ -78,13 +77,25 @@ export default function RootLayout({
       className={`${fraunces.variable} ${dmSans.variable} bg-background text-foreground`}
     >
       <body className="font-sans antialiased">
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              if ('scrollRestoration' in history) {
+                history.scrollRestoration = 'manual';
+              }
+              if (location.hash) {
+                history.replaceState(null, '', location.pathname + location.search);
+              }
+              window.scrollTo(0, 0);
+            `,
+          }}
+        />
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
           enableSystem={false}
           disableTransitionOnChange
         >
-          <ScrollReset />
           {children}
         </ThemeProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
