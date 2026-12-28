@@ -94,6 +94,11 @@ export function CartDrawer() {
     }
   }, [isOpen, closeCart])
 
+  const handleSendWhatsApp = () => {
+    clearCart()
+    closeCart()
+  }
+
   if (!isOpen) return null
 
   return (
@@ -246,6 +251,7 @@ export function CartDrawer() {
                 href={buildWhatsAppOrderUrl(items)}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={handleSendWhatsApp}
                 className={`${whatsappButton} mt-5 h-12 w-full px-5 text-base`}
               >
                 <MessageCircle className="size-5" aria-hidden="true" />
